@@ -28,7 +28,7 @@ const handleJWTExpiredError = () =>
 
 const sendErrorDev = (err, res) => {
   console.log(err);
-  res.status(err.statusCode).json({
+  res.status(Number(err.statusCode)).json({
     status: err.status,
     error: err,
     message: err.message,

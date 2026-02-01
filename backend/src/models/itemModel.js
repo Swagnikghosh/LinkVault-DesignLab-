@@ -18,6 +18,10 @@ const itemSchema = mongoose.Schema(
       select: false,
       index: true, // make index: needs expiry date verification for each query
     },
+    url: {
+      type: String,
+      required: true,
+    },
   },
   {
     toJSON: { virtuals: true },
