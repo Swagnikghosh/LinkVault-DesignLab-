@@ -1,9 +1,10 @@
 const asyncHandler = require('express-async-handler');
 
-exports.createText = asyncHandler(async (req, res, next) => {
-  res.status(200).json({ status: 'Hello' });
-});
+const { createOne, getOne } = require('../utils/handlerFactory');
+const Item = require('../models/itemModel');
+
+exports.createText = createOne(Item);
 exports.createFile = asyncHandler(async (req, res, next) => {});
 
-exports.getText = asyncHandler(async (req, res, next) => {});
+exports.getText = getOne(Item);
 exports.getFile = asyncHandler(async (req, res, next) => {});

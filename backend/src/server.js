@@ -12,7 +12,7 @@ const app = require('./app');
 const connectDb = require('./config/dbConnection');
 
 // connect mongoDB
-// await connectDb();
+connectDb();
 
 const port = process.env.PORT || 5000;
 

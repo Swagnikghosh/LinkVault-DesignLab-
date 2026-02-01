@@ -11,7 +11,7 @@ const asyncHandler = require('express-async-handler');
 // dev imports
 const errorHandler = require('./middlewares/errorHandler');
 const limiter = require('./middlewares/rateLimiter');
-const fileRouter = require('./routers/fileRouter');
+const itemRouter = require('./routers/itemRouter');
 const AppError = require('./utils/appError');
 
 const app = express();
@@ -28,7 +28,7 @@ app.use(express.json({ limit: '10kb' })); // body parser
 app.use(express.urlencoded({ extended: true, limit: '10kb' })); // URL-encoded parser (for forms)
 
 // routes
-app.use('/api/v1/file', fileRouter);
+app.use('/api/v1/item', itemRouter);
 
 app.use((req, res, next) => {
   next(new AppError(`Can't find ${req.originalUrl} on this server!`, 404));
