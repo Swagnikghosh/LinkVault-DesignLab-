@@ -5,6 +5,7 @@ const { createOne, getOne } = require('../utils/handlerFactory');
 const Item = require('../models/itemModel');
 const uploadToSupabase = require('../utils/uploadSupabase');
 const AppError = require('../utils/appError');
+const { constants } = require('../utils/constants');
 
 const getSignedUrl = async (filePath, duration) => {
   const { data, error } = await supabase.storage
@@ -31,7 +32,7 @@ exports.createFile = asyncHandler(async (req, res, next) => {
   const duration = Math.floor(
     (new Date(req.body.expiresAt) - Date.now()) / 1000,
   );
-  const url = await getSignedUrl(filePath, 120);
+  const url = await getSignedUrl(filePath, duration);
 
   const doc = await Item.create({
     item: filePath,
@@ -49,5 +50,19 @@ exports.createFile = asyncHandler(async (req, res, next) => {
 
 exports.getText = getOne(Item);
 exports.getFile = asyncHandler(async (req, res, next) => {
-  
+  const itemId = req.params.id;
+
+  const doc = await Item.findById(itemId);
+  if (!doc) {
+    throw new AppError('Link is invalid or expired!', constants.NOT_FOUND);
+  }
+
+  res.status(200).json({
+    status: 'success',
+    data: {
+      data: {
+        url: doc.url,
+      },
+    },
+  });
 });
