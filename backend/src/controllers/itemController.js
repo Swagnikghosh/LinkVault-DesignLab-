@@ -54,7 +54,7 @@ exports.getFile = asyncHandler(async (req, res, next) => {
 
   const doc = await Item.findById(itemId);
   if (!doc) {
-    throw new AppError('Link is invalid or expired!', constants.NOT_FOUND);
+    throw new AppError('Link is invalid or expired!', constants.FORBIDDEN);
   }
 
   res.status(200).json({
