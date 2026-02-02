@@ -21,6 +21,14 @@ if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
 }
 
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    credentials: true,
+  })
+);
+
 // middleware use
 app.use(cookieParser()); // to read from cookies
 app.use('/api', limiter); // rate limiter

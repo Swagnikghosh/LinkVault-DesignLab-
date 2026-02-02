@@ -1,0 +1,323 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* -----------------------------
+   Global reset & polish
+------------------------------ */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #555 transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  color: #e5e7eb;
+
+  background:
+    radial-gradient(600px at 20% 10%,
+      rgba(99, 102, 241, 0.22),
+      transparent 45%),
+    radial-gradient(700px at 80% 90%,
+      rgba(236, 72, 153, 0.18),
+      transparent 45%),
+    linear-gradient(180deg, #0b0b0f, #07070c);
+}
+
+/* -----------------------------
+   Scrollbar (subtle)
+------------------------------ */
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+}
+
+/* -----------------------------
+   Animations
+------------------------------ */
+
+@keyframes softGlow {
+  0% {
+    opacity: 0.25;
+  }
+
+  50% {
+    opacity: 0.6;
+  }
+
+  100% {
+    opacity: 0.25;
+  }
+}
+
+.glow-soft {
+  animation: softGlow 4s ease-in-out infinite;
+}
+
+@keyframes glowMove {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.glow-border {
+  background-size: 300% 300%;
+  animation: glowMove 6s ease infinite;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.35s ease-out;
+}
+
+/* -----------------------------
+   Glass Form Card (SEXY CORE)
+------------------------------ */
+
+.form-card {
+  width: 100%;
+  max-width: 420px;
+  margin: auto;
+  padding: 2.75rem;
+  border-radius: 22px;
+
+  background:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.10),
+      rgba(255, 255, 255, 0.04));
+
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+
+  border: 1px solid rgba(255, 255, 255, 0.18);
+
+  box-shadow:
+    0 40px 80px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+
+  position: relative;
+}
+
+/* inner glow highlight */
+.form-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(120deg,
+      rgba(255, 255, 255, 0.45),
+      transparent 40%);
+  opacity: 0.06;
+  pointer-events: none;
+}
+
+/* -----------------------------
+   Inputs (calm & premium)
+------------------------------ */
+
+.form-card input,
+.form-card textarea {
+  width: 100%;
+  padding: 0.95rem 1.1rem;
+  margin-top: 0.9rem;
+
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+
+  color: #f9fafb;
+  font-size: 0.95rem;
+
+  transition: all 0.25s ease;
+}
+
+.form-card input::placeholder,
+.form-card textarea::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.form-card input:focus,
+.form-card textarea:focus {
+  outline: none;
+  border-color: rgba(139, 92, 246, 0.9);
+  box-shadow:
+    0 0 0 3px rgba(139, 92, 246, 0.35),
+    0 8px 24px rgba(139, 92, 246, 0.25);
+}
+
+/* -----------------------------
+   Button (magnetic)
+------------------------------ */
+
+.form-card button {
+  margin-top: 1.8rem;
+  width: 100%;
+  padding: 0.95rem;
+
+  background: linear-gradient(135deg,
+      #8b5cf6,
+      #6366f1);
+
+  border: none;
+  border-radius: 16px;
+
+  color: white;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+
+  cursor: pointer;
+  transition: all 0.3s ease;
+
+  box-shadow:
+    0 20px 40px rgba(139, 92, 246, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.form-card button:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 30px 60px rgba(139, 92, 246, 0.6);
+}
+
+/* -----------------------------
+   Highlight.js (VS Code dark)
+------------------------------ */
+
+.hljs {
+  background: #0f0f0f;
+  color: #d4d4d4;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal {
+  color: #c586c0;
+}
+
+.hljs-string {
+  color: #ce9178;
+}
+
+.hljs-number {
+  color: #b5cea8;
+}
+
+.hljs-function,
+.hljs-title {
+  color: #dcdcaa;
+}
+
+.hljs-comment {
+  color: #6a9955;
+  font-style: italic;
+}
+
+@keyframes floatSlow {
+  0% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-6px);
+  }
+
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.form-card {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+@keyframes ambientMove {
+  0% {
+    transform: translateX(-10%) translateY(-10%);
+  }
+
+  50% {
+    transform: translateX(10%) translateY(10%);
+  }
+
+  100% {
+    transform: translateX(-10%) translateY(-10%);
+  }
+}
+
+.ambient-layer {
+  position: absolute;
+  inset: -40%;
+  background:
+    radial-gradient(circle,
+      rgba(139, 92, 246, 0.12),
+      transparent 60%);
+  filter: blur(120px);
+  animation: ambientMove 20s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes pulseGlow {
+  0% {
+    box-shadow: 0 0 0 rgba(139, 92, 246, 0.4);
+  }
+
+  70% {
+    box-shadow: 0 0 25px rgba(139, 92, 246, 0.6);
+  }
+
+  100% {
+    box-shadow: 0 0 0 rgba(139, 92, 246, 0.4);
+  }
+}
+
+.form-card button:hover {
+  animation: pulseGlow 1.8s infinite;
+}
+
+@keyframes modeSwitch {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-modeSwitch {
+  animation: modeSwitch 0.25s ease-out;
+}
