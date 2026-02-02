@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const bcrypt = require('bcrypt');
 
 const itemSchema = mongoose.Schema(
   {
@@ -9,7 +10,7 @@ const itemSchema = mongoose.Schema(
     },
     createdAt: {
       type: Date,
-      default: Date.now(),
+      default: Date.now,
       select: false,
     },
     expiresAt: {
@@ -19,8 +20,15 @@ const itemSchema = mongoose.Schema(
       select: false,
       index: true, // make index: needs expiry date verification for each query
     },
+    password: {
+      type: String,
+    },
     url: {
       type: String,
+    },
+    isText: {
+      type: String,
+      default: true,
     },
   },
   {
@@ -37,6 +45,10 @@ itemSchema.set('id', false);
 itemSchema.pre(/^find/, function () {
   // chain greater than current date filter
   this.where({ expiresAt: { $gt: new Date() } });
+});
+
+itemSchema.pre('save', async function () {
+  if (this.password) this.password = await bcrypt.hash(this.password, 12);
 });
 
 module.exports = mongoose.model('Item', itemSchema);

@@ -1,0 +1,53 @@
+const asyncHandler = require('express-async-handler');
+const bcrypt = require('bcrypt');
+
+const AppError = require('../utils/appError');
+const Item = require('../models/itemModel');
+const { constants } = require('../utils/constants');
+
+const checkPassword = async function (dbPwd, pwd) {
+  return await bcrypt.compare(pwd, dbPwd);
+};
+
+exports.pwdCheck = asyncHandler(async (req, res, next) => {
+  const itemId = req.params.id;
+  const isProtected = req.query.isProtected === 'true';
+
+  const doc = await Item.findById(itemId).select('+password');
+
+  const docIsProtected = Boolean(doc.password);
+  if (!docIsProtected) {
+    req.doc = doc;
+    return next();
+  }
+
+  // doc does not exist or expired
+  if (!doc) {
+    return next(
+      new AppError('Link is invalid or expired!', constants.FORBIDDEN),
+    );
+  }
+
+  // doc has password but URL does NOT specify isProtected=true
+  if (docIsProtected && !isProtected) {
+    return next(
+      new AppError('Link is invalid or expired!', constants.FORBIDDEN),
+    );
+  }
+
+  // URL says protected but no password provided
+  const password = req.query.password;
+  if (isProtected && !password) {
+    return next(
+      new AppError('Please provide a password!', constants.UNAUTHORIZED),
+    );
+  }
+
+  // password mismatch
+  if (isProtected && !(await checkPassword(doc.password, password))) {
+    return next(new AppError('Incorrect password!', constants.UNAUTHORIZED));
+  }
+
+  req.doc = doc;
+  next();
+});

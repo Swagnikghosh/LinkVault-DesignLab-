@@ -1,4 +1,5 @@
 const asyncHandler = require('express-async-handler');
+const bcrypt = require('bcrypt');
 
 const supabase = require('../config/supabase');
 const { createOne, getOne } = require('../utils/handlerFactory');
@@ -7,7 +8,7 @@ const uploadToSupabase = require('../utils/uploadSupabase');
 const AppError = require('../utils/appError');
 const { constants } = require('../utils/constants');
 
-const getSignedUrl = async (filePath, duration) => {
+const getSignedUrl = async (filePath, duration = 10 * 60) => {
   const { data, error } = await supabase.storage
     .from('LinkVault')
     .createSignedUrl(filePath, duration); // 10 minutes
@@ -22,47 +23,84 @@ const getSignedUrl = async (filePath, duration) => {
   return data.signedUrl;
 };
 
-exports.createText = createOne(Item);
+exports.createText = asyncHandler(async (req, res, next) => {
+  const doc = await Item.create(req.body);
+
+  let url = `${process.env.TEXT_DOWNLOAD_LINK.replace('<PORT>', process.env.PORT)}${doc._id}`;
+  if (doc.password) {
+    url += '?isProtected=true&password=<PASSWORD>';
+  }
+
+  res.status(201).json({
+    status: 'success',
+    data: {
+      url,
+    },
+  });
+});
+
 exports.createFile = asyncHandler(async (req, res, next) => {
   if (!req.file) {
     return next(new AppError('No file uploaded', 400));
   }
 
   const filePath = await uploadToSupabase(req.file);
-  const duration = Math.floor(
-    (new Date(req.body.expiresAt) - Date.now()) / 1000,
-  );
+  // default 10 min duration
+  let duration = 10 * 60;
+  // check for valid duration
+  if (req.body.expiresAt) {
+    const expiresAt = new Date(req.body.expiresAt);
+
+    if (!Number.isNaN(expiresAt.getTime())) {
+      const diff = Math.floor((expiresAt - Date.now()) / 1000);
+
+      if (diff > 0) {
+        duration = diff;
+      }
+    }
+  }
   const url = await getSignedUrl(filePath, duration);
 
-  const doc = await Item.create({
+  let data = {
     item: filePath,
     expiresAt: req.body.expiresAt,
     url: url,
-  });
+    isText: false,
+  };
+
+  // include password field if password protected
+  const password = req.body.password;
+  if (password) data.password = password;
+
+  const doc = await Item.create(data);
+
+  let localUrl = `${process.env.FILE_DOWNLOAD_LINK.replace('<PORT>', process.env.PORT)}${doc._id}`;
+  if (doc.password) {
+    localUrl += '?isProtected=true&password=<PASSWORD>';
+  }
 
   res.status(201).json({
     status: 'success',
     data: {
-      data: doc,
+      localUrl,
     },
   });
 });
 
-exports.getText = getOne(Item);
-exports.getFile = asyncHandler(async (req, res, next) => {
-  const itemId = req.params.id;
-
-  const doc = await Item.findById(itemId);
-  if (!doc) {
-    throw new AppError('Link is invalid or expired!', constants.FORBIDDEN);
-  }
-
+exports.getText = asyncHandler(async (req, res, next) => {
   res.status(200).json({
     status: 'success',
     data: {
-      data: {
-        url: doc.url,
-      },
+      text: req.doc.item,
+    },
+  });
+});
+
+exports.getFile = asyncHandler(async (req, res, next) => {
+  res.status(200).json({
+    status: 'success',
+    data: {
+      downloadUrl: req.doc.url,
     },
   });
 });

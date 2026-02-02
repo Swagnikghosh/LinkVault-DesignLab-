@@ -24,7 +24,6 @@ const createOne = (Model) =>
       status: 'success',
       data: {
         data: newDoc,
-        
       },
     });
   });
