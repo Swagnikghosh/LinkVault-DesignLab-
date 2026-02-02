@@ -15,17 +15,28 @@ exports.pwdCheck = asyncHandler(async (req, res, next) => {
 
   const doc = await Item.findById(itemId).select('+password');
 
-  const docIsProtected = Boolean(doc.password);
-  if (!docIsProtected) {
-    req.doc = doc;
-    return next();
-  }
-
   // doc does not exist or expired
   if (!doc) {
     return next(
       new AppError('Link is invalid or expired!', constants.FORBIDDEN),
     );
+  }
+
+  const type = req.originalUrl.split('/')[4];
+
+  if (
+    (type === 'plainText' && doc.isText !== 'true') ||
+    (type === 'file' && doc.isText !== 'false')
+  ) {
+    return next(
+      new AppError('Link is invalid or expired!', constants.FORBIDDEN),
+    );
+  }
+
+  const docIsProtected = Boolean(doc.password);
+  if (!docIsProtected) {
+    req.doc = doc;
+    return next();
   }
 
   // doc has password but URL does NOT specify isProtected=true
