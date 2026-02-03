@@ -1,4 +1,4 @@
-const BASE_URL = "process.env.BACK_END_URL";
+const BASE_URL = "process.env.VITE_BACK_END_URL";
 
 /* ─────────────────────────────
    Upload TEXT

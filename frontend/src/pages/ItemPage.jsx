@@ -33,8 +33,8 @@ export default function ItemPage() {
       setPasswordError("");
 
       const baseUrl = isFileRoute
-        ? `process.env.BACK_END_URL/api/v1/item/file/${id}`
-        : `process.env.BACK_END_URL/api/v1/item/plainText/${id}`;
+        ? `process.env.VITE_BACK_END_URL/api/v1/item/file/${id}`
+        : `process.env.VITE_BACK_END_URL/api/v1/item/plainText/${id}`;
 
       const url = new URL(baseUrl);
 
