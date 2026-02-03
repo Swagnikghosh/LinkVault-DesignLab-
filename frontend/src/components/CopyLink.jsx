@@ -1,20 +1,30 @@
-import { useState } from "react";
-
 export default function CopyLink({ link }) {
-  const [copied, setCopied] = useState(false);
+  const handleCopy = () => {
+    try {
+      // fallback-safe copy
+      const textarea = document.createElement("textarea");
+      textarea.value = link;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
 
-  const copy = async () => {
-    await navigator.clipboard.writeText(link);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+      //alert("Link copied to clipboard");
+    } catch (err) {
+      console.error(err);
+      alert("Failed to copy link");
+    }
   };
 
   return (
     <button
-      onClick={copy}
-      className="px-3 py-1 text-sm rounded-lg border flex items-center gap-1"
+      type="button"
+      onClick={handleCopy}
+      className="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 transition text-sm text-gray-300"
     >
-      {copied ? "✔ Copied" : "📋 Copy"}
+      Copy
     </button>
   );
 }

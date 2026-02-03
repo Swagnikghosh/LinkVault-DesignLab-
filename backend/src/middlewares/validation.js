@@ -12,7 +12,8 @@ const checkPassword = async function (dbPwd, pwd) {
 exports.valCheck = asyncHandler(async (req, res, next) => {
   const itemId = req.params.id;
   const password = req.query.password;
-
+  const queryProtected = req.query.isProtected;
+  console.log(queryProtected);
   const doc = await Item.findById(itemId).select('+password');
 
   // 1️⃣ doc not found / expired by TTL
@@ -36,6 +37,14 @@ exports.valCheck = asyncHandler(async (req, res, next) => {
   }
 
   const isProtected = Boolean(doc.password);
+
+
+  if (!queryProtected && isProtected) {
+    return next(
+      new AppError('Link is invalid or expired!', constants.NOT_FOUND)
+    );
+  }
+
 
   // 3️⃣ password required
   if (isProtected && !password) {

@@ -18,7 +18,10 @@ export default function ItemPage() {
   const [password, setPassword] = useState("");
   const [passwordError, setPasswordError] = useState("");
 
-  const currentLink = window.location.href;
+  const currentLink = `${window.location.origin}${location.pathname}${location.search}`;
+
+  const searchParams = new URLSearchParams(location.search);
+  const urlSaysProtected = searchParams.get("isProtected") === "true";
 
   /* ─────────────────────────────
      FETCH ITEM
@@ -36,10 +39,14 @@ export default function ItemPage() {
       const url = new URL(baseUrl);
 
       // attach password only if provided
-      if (providedPassword) {
-        url.searchParams.set("password", providedPassword);
-      }
+      console.log("providedPassword:", providedPassword);
 
+      if (providedPassword) {
+        url.searchParams.set("isProtected", true);
+        url.searchParams.set("password", providedPassword);
+
+      }
+      console.log(url.toString());
       const res = await fetch(url.toString());
 
       // 🔒 password required OR incorrect password
@@ -86,6 +93,12 @@ export default function ItemPage() {
      INITIAL LOAD (NO PASSWORD)
      ───────────────────────────── */
   useEffect(() => {
+    if (urlSaysProtected) {
+      setNeedsPassword(true);
+      return;
+    }
+
+    // Otherwise try fetching directly
     fetchItem();
   }, [id, isFileRoute]);
 
@@ -207,12 +220,14 @@ export default function ItemPage() {
             </p>
           </div>
 
-          {/* Copy link (text only) */}
+          {/* Copy text (text only) */}
           {!isFileRoute && text && (
-            <div className="flex justify-end">
-              <CopyLink link={currentLink} />
-            </div>
+            <CopyLink link={text} />
           )}
+
+
+
+
 
           {/* TEXT */}
           {!isFileRoute && text && (
