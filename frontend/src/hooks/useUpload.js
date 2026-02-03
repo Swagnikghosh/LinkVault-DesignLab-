@@ -80,12 +80,12 @@ export default function useUpload() {
       // 🔗 LINK GENERATION
       if (mode !== "text") {
         setLink(
-          `process.env.VITE_FRONT_END_URL/file/${id}${isProtected ? "?isProtected=true" : "?isProtected=false"
+          `${import.meta.env.VITE_FRONT_END_URL}/file/${id}${isProtected ? "?isProtected=true" : "?isProtected=false"
           }`
         );
       } else {
         setLink(
-          `process.env.VITE_FRONT_END_URL/item/${id}${isProtected ? "?isProtected=true" : "?isProtected=false"
+          `${import.meta.env.VITE_FRONT_END_URL}/item/${id}${isProtected ? "?isProtected=true" : "?isProtected=false"
           }`
         );
       }
