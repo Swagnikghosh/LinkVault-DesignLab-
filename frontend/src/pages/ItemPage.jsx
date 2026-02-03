@@ -31,7 +31,7 @@ export default function ItemPage() {
       // 🔁 reset state for a fresh attempt
       setError("");
       setPasswordError("");
-
+      console.log(import.meta.env.VITE_BACK_END_URL);
       const baseUrl = isFileRoute
         ? `${import.meta.env.VITE_BACK_END_URL}/api/v1/item/file/${id}`
         : `${import.meta.env.VITE_BACK_END_URL}/api/v1/item/plainText/${id}`;
