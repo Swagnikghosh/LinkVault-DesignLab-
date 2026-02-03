@@ -23,7 +23,7 @@ if (process.env.NODE_ENV === 'development') {
 
 app.use(
   cors({
-    origin: "${import.meta.env.VITE_FRONT_END_URL}",
+    origin: `${import.meta.env.VITE_FRONT_END_URL}`,
     methods: ["GET", "POST", "PUT", "DELETE"],
     credentials: true,
   })
