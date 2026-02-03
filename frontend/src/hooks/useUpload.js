@@ -80,12 +80,12 @@ export default function useUpload() {
       // 🔗 LINK GENERATION
       if (mode !== "text") {
         setLink(
-          `http://localhost:5173/file/${id}${isProtected ? "?isProtected=true" : "?isProtected=false"
+          `process.env.FRONT_END_URL/file/${id}${isProtected ? "?isProtected=true" : "?isProtected=false"
           }`
         );
       } else {
         setLink(
-          `http://localhost:5173/item/${id}${isProtected ? "?isProtected=true" : "?isProtected=false"
+          `process.env.FRONT_END_URL/item/${id}${isProtected ? "?isProtected=true" : "?isProtected=false"
           }`
         );
       }

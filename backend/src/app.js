@@ -23,7 +23,7 @@ if (process.env.NODE_ENV === 'development') {
 
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: "process.env.FRONT_END_URL",
     methods: ["GET", "POST", "PUT", "DELETE"],
     credentials: true,
   })

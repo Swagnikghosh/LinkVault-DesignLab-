@@ -1,9 +1,9 @@
-const BASE_URL = "http://localhost:4096";
+const BASE_URL = "process.env.BACK_END_URL";
 
 /* ─────────────────────────────
    Upload TEXT
    ───────────────────────────── */
-export async function uploadText(text, expiresAt, password,viewOnce,maxViews) {
+export async function uploadText(text, expiresAt, password, viewOnce, maxViews) {
   const body = {
     item: text,
     expiresAt, // already ISO from caller
@@ -13,11 +13,11 @@ export async function uploadText(text, expiresAt, password,viewOnce,maxViews) {
   if (password) {
     body.password = password;
   }
-  if(viewOnce){
-    body.maxViews=1;
+  if (viewOnce) {
+    body.maxViews = 1;
   }
-  else if(maxViews){
-    body.maxViews=maxViews;
+  else if (maxViews) {
+    body.maxViews = maxViews;
   }
 
   const res = await fetch(`${BASE_URL}/api/v1/item/plainText`, {
@@ -35,7 +35,7 @@ export async function uploadText(text, expiresAt, password,viewOnce,maxViews) {
 /* ─────────────────────────────
    Upload FILE
    ───────────────────────────── */
-export async function uploadFile(file, expiresAt, password,viewOnce,maxViews) {
+export async function uploadFile(file, expiresAt, password, viewOnce, maxViews) {
   const formData = new FormData();
   formData.append("file", file);
   formData.append("expiresAt", new Date(expiresAt).toISOString());
@@ -44,11 +44,11 @@ export async function uploadFile(file, expiresAt, password,viewOnce,maxViews) {
   if (password) {
     formData.append("password", password);
   }
-  if(viewOnce){
-    formData.append("maxViews",1);
+  if (viewOnce) {
+    formData.append("maxViews", 1);
   }
-  else if(maxViews){
-    formData.append("maxViews",maxViews);
+  else if (maxViews) {
+    formData.append("maxViews", maxViews);
   }
 
   const res = await fetch(`${BASE_URL}/api/v1/item/file`, {
