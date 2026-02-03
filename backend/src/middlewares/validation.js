@@ -9,7 +9,7 @@ const checkPassword = async function (dbPwd, pwd) {
   return await bcrypt.compare(pwd, dbPwd);
 };
 
-exports.pwdCheck = asyncHandler(async (req, res, next) => {
+exports.valCheck = asyncHandler(async (req, res, next) => {
   const itemId = req.params.id;
   const isProtected = req.query.isProtected === 'true';
 
@@ -18,7 +18,7 @@ exports.pwdCheck = asyncHandler(async (req, res, next) => {
   // doc does not exist or expired
   if (!doc) {
     return next(
-      new AppError('Link is invalid or expired!', constants.FORBIDDEN),
+      new AppError('Link is invalid or expired!', constants.NOT_FOUND),
     );
   }
 
@@ -29,7 +29,7 @@ exports.pwdCheck = asyncHandler(async (req, res, next) => {
     (type === 'file' && doc.isText !== 'false')
   ) {
     return next(
-      new AppError('Link is invalid or expired!', constants.FORBIDDEN),
+      new AppError('Link is invalid or expired!', constants.NOT_FOUND),
     );
   }
 
@@ -51,7 +51,7 @@ exports.pwdCheck = asyncHandler(async (req, res, next) => {
   // doc has password but URL does NOT specify isProtected=true
   if (docIsProtected && !isProtected) {
     return next(
-      new AppError('Link is invalid or expired!', constants.FORBIDDEN),
+      new AppError('Link is invalid or expired!', constants.NOT_FOUND),
     );
   }
 
