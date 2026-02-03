@@ -30,6 +30,15 @@ const itemSchema = mongoose.Schema(
       type: String,
       default: true,
     },
+    maxViews: {
+      type: Number,
+      default: null, // null = unlimited
+    },
+
+    viewsLeft: {
+      type: Number,
+      default: null, // set at creation time
+    },
   },
   {
     toJSON: { virtuals: true },
@@ -43,7 +52,7 @@ itemSchema.set('id', false);
 // QUERY: PRE MIDDLEWARE
 // 1. check if expired
 itemSchema.pre(/^find/, function () {
-  // chain greater than current date filter
+  // chain query : greater than current date & num
   this.where({ expiresAt: { $gt: new Date() } });
 });
 

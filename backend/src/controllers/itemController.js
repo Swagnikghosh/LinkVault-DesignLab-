@@ -2,7 +2,6 @@ const asyncHandler = require('express-async-handler');
 const bcrypt = require('bcrypt');
 
 const supabase = require('../config/supabase');
-const { createOne, getOne } = require('../utils/handlerFactory');
 const Item = require('../models/itemModel');
 const uploadToSupabase = require('../utils/uploadSupabase');
 const AppError = require('../utils/appError');
@@ -24,6 +23,10 @@ const getSignedUrl = async (filePath, duration = 10 * 60) => {
 };
 
 exports.createText = asyncHandler(async (req, res, next) => {
+  const maxViews = Number(req.body.maxViews);
+  if (maxViews) {
+    req.body.viewsLeft = maxViews;
+  }
   const doc = await Item.create(req.body);
 
   let url = `${process.env.TEXT_DOWNLOAD_LINK.replace('<PORT>', process.env.PORT)}${doc._id}`;
@@ -71,6 +74,12 @@ exports.createFile = asyncHandler(async (req, res, next) => {
   // include password field if password protected
   const password = req.body.password;
   if (password) data.password = password;
+
+  const maxViews = Number(req.body.maxViews);
+  if (maxViews) {
+    data.maxViews = maxViews;
+    data.viewsLeft = maxViews;
+  }
 
   const doc = await Item.create(data);
 

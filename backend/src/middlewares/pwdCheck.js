@@ -35,6 +35,15 @@ exports.pwdCheck = asyncHandler(async (req, res, next) => {
 
   const docIsProtected = Boolean(doc.password);
   if (!docIsProtected) {
+    if (doc.viewsLeft !== null) {
+      if (doc.viewsLeft <= 0) {
+        return next(new AppError('View limit reached', constants.FORBIDDEN));
+      }
+
+      await Item.findByIdAndUpdate(doc._id, {
+        $inc: { viewsLeft: -1 },
+      });
+    }
     req.doc = doc;
     return next();
   }
@@ -59,6 +68,15 @@ exports.pwdCheck = asyncHandler(async (req, res, next) => {
     return next(new AppError('Incorrect password!', constants.UNAUTHORIZED));
   }
 
+  if (doc.viewsLeft !== null) {
+    if (doc.viewsLeft <= 0) {
+      return next(new AppError('View limit reached', constants.FORBIDDEN));
+    }
+
+    await Item.findByIdAndUpdate(doc._id, {
+      $inc: { viewsLeft: -1 },
+    });
+  }
   req.doc = doc;
   next();
 });
