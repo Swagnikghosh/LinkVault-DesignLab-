@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { uploadText, uploadFile } from "../services/uploadApi";
 
 export default function useUpload() {
@@ -7,10 +7,19 @@ export default function useUpload() {
   const [file, setFile] = useState(null);
   const [expiry, setExpiry] = useState("");
   const [password, setPassword] = useState(""); // ✅ NEW
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [link, setLink] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
+  const [viewOnce, setViewOnce] = useState(false);
+  const [maxViews, setMaxViews] = useState("");
+  useEffect(() => {
+    if (viewOnce) {
+      setMaxViews("");
+    }
+  }, [viewOnce]);
+  console.log(viewOnce);
+  console.log(maxViews)
   const upload = async () => {
     if (!expiry) {
       setError("Please select an expiry time");
@@ -24,7 +33,15 @@ export default function useUpload() {
       setError("Expiry time must be greater than current time");
       return;
     }
+    if (password && !confirmPassword) {
+      setError("Please confirm your password");
+      return;
+    }
 
+    if (password && password !== confirmPassword) {
+      setError("Passwords do not match");
+      return;
+    }
     const startTime = Date.now(); // ⏱️ START TIMER
 
     try {
@@ -40,17 +57,17 @@ export default function useUpload() {
           throw new Error("Text cannot be empty");
         }
 
-        data = await uploadText(text, expiresAtISO, password); // ✅ pass password
+        data = await uploadText(text, expiresAtISO, password, viewOnce, maxViews); // ✅ pass password
       } else {
         if (!file) {
           throw new Error("Please select a file");
         }
 
-        data = await uploadFile(file, expiresAtISO, password); // ✅ pass password
+        data = await uploadFile(file, expiresAtISO, password, viewOnce, maxViews); // ✅ pass password
       }
-    
+
       //console.log(data);
-      const url =mode=="text"?data.data.url:data.data.localUrl;
+      const url = mode == "text" ? data.data.url : data.data.localUrl;
 
 
 
@@ -100,10 +117,16 @@ export default function useUpload() {
     setExpiry,
     password,
     setPassword,
+    confirmPassword,
+    setConfirmPassword,
+    viewOnce,
+    setViewOnce,
     link,
     setLink,
     loading,
     error,
     upload,
+    maxViews,
+    setMaxViews,
   };
 }

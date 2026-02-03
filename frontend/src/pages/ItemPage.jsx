@@ -25,42 +25,51 @@ export default function ItemPage() {
      ───────────────────────────── */
   const fetchItem = async (providedPassword) => {
     try {
-      let baseUrl = isFileRoute
+      // 🔁 reset state for a fresh attempt
+      setError("");
+      setPasswordError("");
+
+      const baseUrl = isFileRoute
         ? `http://localhost:4096/api/v1/item/file/${id}`
         : `http://localhost:4096/api/v1/item/plainText/${id}`;
 
-      let url = baseUrl;
+      const url = new URL(baseUrl);
 
-      // 🔒 password attempt → add query params
+      // attach password only if provided
       if (providedPassword) {
-        url += `?isProtected=true&password=${encodeURIComponent(providedPassword)}`;
+        url.searchParams.set("password", providedPassword);
       }
 
-      const res = await fetch(url);
+      const res = await fetch(url.toString());
 
-      // 🔒 password required OR incorrect
-      if (res.status === 401 || res.status === 403) {
+      // 🔒 password required OR incorrect password
+      if (res.status === 401) {
         setNeedsPassword(true);
         setPasswordError(
           providedPassword ? "Incorrect password" : ""
         );
-        return;
+        return; // ❗ do NOT throw
       }
 
-      // ❌ truly invalid / expired
+      // ❌ expired / view limit reached / consumed
+      if (res.status === 403 || res.status === 404) {
+        throw new Error("expired");
+      }
+
       if (!res.ok) {
-        throw new Error();
+        throw new Error("unknown");
       }
 
       const data = await res.json();
-      //console.log(data)
+
+      // ✅ success
       if (isFileRoute) {
         setFileUrl(data.data.downloadUrl);
       } else {
         setText(data.data.text);
       }
 
-      // ✅ success cleanup
+      // cleanup
       setNeedsPassword(false);
       setPassword("");
       setPasswordError("");
@@ -68,6 +77,8 @@ export default function ItemPage() {
       setError("This link has expired or is invalid");
     }
   };
+
+
 
 
 

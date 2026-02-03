@@ -11,72 +11,61 @@ const checkPassword = async function (dbPwd, pwd) {
 
 exports.valCheck = asyncHandler(async (req, res, next) => {
   const itemId = req.params.id;
-  const isProtected = req.query.isProtected === 'true';
+  const password = req.query.password;
 
   const doc = await Item.findById(itemId).select('+password');
 
-  // doc does not exist or expired
+  // 1️⃣ doc not found / expired by TTL
   if (!doc) {
     return next(
-      new AppError('Link is invalid or expired!', constants.NOT_FOUND),
+      new AppError('Link is invalid or expired!', constants.NOT_FOUND)
     );
   }
 
-  const type = req.originalUrl.split('/')[4];
+  // 2️⃣ validate route type vs doc type
+  const isFileRoute = req.originalUrl.includes('/file/');
+  const isTextRoute = req.originalUrl.includes('/plainText/');
 
   if (
-    (type === 'plainText' && doc.isText !== 'true') ||
-    (type === 'file' && doc.isText !== 'false')
+    (isTextRoute && doc.isText !== 'true') ||
+    (isFileRoute && doc.isText !== 'false')
   ) {
     return next(
-      new AppError('Link is invalid or expired!', constants.NOT_FOUND),
+      new AppError('Link is invalid or expired!', constants.NOT_FOUND)
     );
   }
 
-  const docIsProtected = Boolean(doc.password);
-  if (!docIsProtected) {
-    if (doc.viewsLeft !== null) {
-      if (doc.viewsLeft <= 0) {
-        return next(new AppError('View limit reached', constants.FORBIDDEN));
-      }
+  const isProtected = Boolean(doc.password);
 
-      await Item.findByIdAndUpdate(doc._id, {
-        $inc: { viewsLeft: -1 },
-      });
-    }
-    req.doc = doc;
-    return next();
-  }
-
-  // doc has password but URL does NOT specify isProtected=true
-  if (docIsProtected && !isProtected) {
-    return next(
-      new AppError('Link is invalid or expired!', constants.NOT_FOUND),
-    );
-  }
-
-  // URL says protected but no password provided
-  const password = req.query.password;
+  // 3️⃣ password required
   if (isProtected && !password) {
     return next(
-      new AppError('Please provide a password!', constants.UNAUTHORIZED),
+      new AppError('Password required', constants.UNAUTHORIZED)
     );
   }
 
-  // password mismatch
+  // 4️⃣ password mismatch
   if (isProtected && !(await checkPassword(doc.password, password))) {
-    return next(new AppError('Incorrect password!', constants.UNAUTHORIZED));
+    return next(
+      new AppError('Incorrect password!', constants.UNAUTHORIZED)
+    );
   }
 
+  // 5️⃣ view limit (after auth)
   if (doc.viewsLeft !== null) {
     if (doc.viewsLeft <= 0) {
-      return next(new AppError('View limit reached', constants.FORBIDDEN));
+      return next(
+        new AppError('View limit reached', constants.FORBIDDEN)
+      );
     }
 
     await Item.findByIdAndUpdate(doc._id, {
       $inc: { viewsLeft: -1 },
     });
   }
+
+  // 6️⃣ success
   req.doc = doc;
   next();
 });
+

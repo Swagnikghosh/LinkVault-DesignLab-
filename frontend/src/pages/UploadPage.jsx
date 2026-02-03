@@ -8,6 +8,9 @@ import CopyLink from "../components/CopyLink";
 import TypewriterText from "../components/TypewriterText";
 import ExpiryCountdown from "../components/ExpiryCountdown";
 import PasswordInput from "../components/PasswordInput";
+import ConfirmPasswordInput from "../components/ConfirmPasswordInput";
+import ViewOnceToggle from "../components/ViewOnceToggle";
+import MaxViewsInput from "../components/MaxViewsInput";
 
 
 export default function UploadPage() {
@@ -33,81 +36,133 @@ export default function UploadPage() {
           </div>
         </div>
       )}
-
-      {/* 🖤 Card wrapper */}
-      <div className="relative w-full max-w-lg animate-cinematic">
-        <div className="form-card flex flex-col gap-4">
-
+      <div className="relative w-full max-w-5xl animate-cinematic">
+        <div className="form-card flex flex-col gap-6">
 
           {/* Header */}
-          <div className="space-y-1 text-center">
-            <h1
-              className="
-                text-2xl sm:text-3xl font-semibold
-                bg-gradient-to-r from-gray-200 via-gray-100 to-gray-300
-                bg-clip-text text-transparent
-              "
-            >
+          <div className="text-center space-y-1">
+            <h1 className="text-3xl font-semibold bg-gradient-to-r from-gray-200 via-gray-100 to-gray-300 bg-clip-text text-transparent">
               <TypewriterText text="LinkVault" />
             </h1>
-
             <p className="text-sm text-gray-400">
               Secure, temporary sharing
             </p>
           </div>
 
-          {/* Mode selector */}
           <ModeSelector
             mode={uploadState.mode}
             setMode={uploadState.setMode}
           />
 
-          {/* Content */}
-          {/* Content */}
-          {/* Content */}
-          <div className="relative overflow-hidden">
-            <div key={uploadState.mode} className="animate-modeSwitch">
-              {uploadState.mode === "text" ? (
-                <TextUpload
-                  text={uploadState.text}
-                  setText={uploadState.setText}
+          {uploadState.mode === "text" ? (
+            <TextUpload
+              text={uploadState.text}
+              setText={uploadState.setText}
+            />
+          ) : (
+            <FileUpload
+              file={uploadState.file}
+              setFile={uploadState.setFile}
+            />
+          )}
+
+          {/* FORM */}
+          <div className="space-y-6">
+
+            {/* Expiry & Password */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+              <div className="space-y-1">
+                <label className="text-xs text-gray-400">
+                  Expiry date & time
+                </label>
+                <ExpiryInput
+                  expiry={uploadState.expiry}
+                  setExpiry={uploadState.setExpiry}
                 />
-              ) : (
-                <FileUpload
-                  file={uploadState.file}
-                  setFile={uploadState.setFile}
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs text-gray-400">
+                  Password (optional)
+                </label>
+                <PasswordInput
+                  password={uploadState.password}
+                  setPassword={uploadState.setPassword}
                 />
-              )}
+              </div>
+
             </div>
+
+            {/* Confirm password */}
+            {uploadState.password && (
+              <div className="space-y-1">
+                <label className="text-xs text-gray-400">
+                  Confirm password
+                </label>
+                <ConfirmPasswordInput
+                  confirmPassword={uploadState.confirmPassword}
+                  setConfirmPassword={uploadState.setConfirmPassword}
+                />
+              </div>
+            )}
+
+            {/* Divider */}
+            <div className="border-t border-white/10" />
+
+            {/* View options */}
+            <div className="space-y-3">
+
+              <p className="text-xs text-gray-400">
+                View options
+              </p>
+
+              {/* View only once */}
+              <ViewOnceToggle
+                viewOnce={uploadState.viewOnce}
+                setViewOnce={uploadState.setViewOnce}
+              />
+
+              {/* Max views — show ONLY if viewOnce is false */}
+              {!uploadState.viewOnce && (
+                <div className="space-y-1">
+                  <label className="text-xs text-gray-400">
+                    Max views
+                  </label>
+                  <MaxViewsInput
+                    maxViews={uploadState.maxViews}
+                    setMaxViews={uploadState.setMaxViews}
+                  />
+                </div>
+              )}
+
+            </div>
+
+
+            {/* Upload button */}
+            <UploadButton
+              onClick={uploadState.upload}
+              loading={uploadState.loading}
+            />
+
           </div>
 
 
-
-          {/* Expiry */}
-          <ExpiryInput
-            expiry={uploadState.expiry}
-            setExpiry={uploadState.setExpiry}
-          />
-          <PasswordInput
-            password={uploadState.password}
-            setPassword={uploadState.setPassword}
-          />
-
-
-          {/* Upload */}
-          <UploadButton
-            onClick={uploadState.upload}
-            loading={uploadState.loading}
-          />
-
-          {/* Error */}
           {uploadState.error && (
-            <p className="text-red-400 text-sm text-center animate-fadeIn">
+            <p className="text-red-400 text-sm text-center">
               {uploadState.error}
             </p>
           )}
+
         </div>
       </div>
+
+
+
+
+
+
+
 
       {/* ✅ Success modal */}
       {uploadState.link && !uploadState.loading && (
