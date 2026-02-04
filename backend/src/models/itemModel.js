@@ -56,8 +56,9 @@ itemSchema.pre(/^find/, function () {
   this.where({ expiresAt: { $gt: new Date() } });
 });
 
-itemSchema.pre('save', async function () {
-  if (this.password) this.password = await bcrypt.hash(this.password, 12);
+itemSchema.pre('save', async function (next) {
+  if (!this.isModified('password') || (this.password && this.password.startsWith('$2b$'))) return next();
+  if (this.password) this.password = await bcrypt.hash(this.password, 10);
 });
 
 module.exports = mongoose.model('Item', itemSchema);

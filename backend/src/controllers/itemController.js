@@ -47,7 +47,15 @@ exports.createFile = asyncHandler(async (req, res, next) => {
     return next(new AppError('No file uploaded', 400));
   }
 
-  const filePath = await uploadToSupabase(req.file);
+  const uploadPromise = uploadToSupabase(req.file);
+  const hashPromise = req.body.password
+    ? bcrypt.hash(req.body.password, 10)
+    : Promise.resolve(undefined);
+
+  const [filePath, hashedPassword] = await Promise.all([
+    uploadPromise,
+    hashPromise,
+  ]);
   // default 10 min duration
   let duration = 10 * 60;
   // check for valid duration
@@ -72,8 +80,8 @@ exports.createFile = asyncHandler(async (req, res, next) => {
   };
 
   // include password field if password protected
-  const password = req.body.password;
-  if (password) data.password = password;
+  // include password field if password protected
+  if (hashedPassword) data.password = hashedPassword;
 
   const maxViews = Number(req.body.maxViews);
   if (maxViews) {
